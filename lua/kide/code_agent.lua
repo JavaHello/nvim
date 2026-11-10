@@ -344,6 +344,11 @@ local AGENTS = {
     ready_patterns = { "esc to toggle", "cwd:", "model:", "tokens" },
   },
   {
+    name = "Zagent",
+    command = { "zagent" },
+    ready_patterns = { "zagent" },
+  },
+  {
     name = "OpenCode",
     command = { "opencode" },
     ready_patterns = { "ask anything", "ctrl+p", "commands" },

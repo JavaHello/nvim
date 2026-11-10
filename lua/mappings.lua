@@ -634,7 +634,7 @@ end, {
   range = false,
 })
 
--- 每个 code agent 一个同名命令: :Codex / :OpenCode / :Claude / :Pi
+-- 每个 code agent 一个同名命令: :Codex / :Zagent / :OpenCode / :Claude / :Pi
 for _, name in ipairs(require("kide.code_agent").agent_names) do
   command(name, function()
     require("kide.code_agent").select(name)

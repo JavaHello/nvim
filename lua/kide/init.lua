@@ -36,8 +36,8 @@ function M.term_stl(buf, cmd)
     M.set_buf_stl(buf, { " %#DiagnosticInfo#", "󰢩", " %#StatusLine#", "cURL" })
   elseif cmd_0 == "mvn" then
     M.set_buf_stl(buf, { " %#DiagnosticError#", "", " %#StatusLine#", "Maven (" .. full .. ")" })
-  elseif cmd_0 == "Codex" then
-    M.set_buf_stl(buf, { " %#DiagnosticInfo#", "", " %#StatusLine#", "Codex" })
+  elseif cmd_0 == "Codex" or cmd_0 == "Zagent" then
+    M.set_buf_stl(buf, { " %#DiagnosticInfo#", "", " %#StatusLine#", cmd_0 })
   else
     M.set_buf_stl(buf, { " %#DiagnosticInfo#", "", " %#StatusLine#", cmd_0 })
   end
