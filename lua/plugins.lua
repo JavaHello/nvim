@@ -49,16 +49,14 @@ return {
   },
   -- java
   {
-    "mfussenegger/nvim-jdtls",
+    "JavaHello/nvim-jdtls",
+    branch = "dev",
     lazy = true,
   },
   {
     "JavaHello/spring-boot.nvim",
     enabled = vim.g.enable_spring_boot == true,
     ft = { "java", "yaml", "jproperties" },
-    dependencies = {
-      "mfussenegger/nvim-jdtls",
-    },
     config = function()
       require("kide.lsp.spring-boot").setup()
     end,
