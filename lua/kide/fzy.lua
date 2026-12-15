@@ -9,11 +9,11 @@ local function stopinsert()
   end
 end
 
-local function select_opts(title)
+local function select_opts(title, size)
   local columns = vim.o.columns
   local lines = vim.o.lines
-  local width = math.floor(columns * 0.9)
-  local height = math.floor(lines * 0.8)
+  local width = size and size.width or math.floor(columns * 0.9)
+  local height = size and size.height + 2 or math.floor(lines * 0.8)
   local row = math.floor((lines - height) * 0.5)
   local col = math.floor((columns - width) * 0.5)
   local result_height = math.max(1, height - 2)
@@ -72,12 +72,15 @@ local function set_range_highlight(buf, ns, hl_group, row, start_col, end_col)
   })
 end
 
-local function close_window(state)
+local function close_window(state, choice)
   if state.closed then
     return
   end
   stopinsert()
   state.closed = true
+  if choice == nil and state.on_cancel then
+    vim.schedule(state.on_cancel)
+  end
   local on_close = state.on_close
   state.on_close = nil
   if on_close then
@@ -158,6 +161,23 @@ local function refilter(state)
   state.applied_query = query
   local n_items = #state.items
 
+  -- UI 选项可能同名，按记录匹配以保留原始索引，不截断可滚动列表。
+  if state.entries then
+    local entries, positions = state.items, {}
+    if query ~= "" then
+      local result = vim.fn.matchfuzzypos(entries, query, { key = "text" })
+      entries, positions = result[1], result[2]
+    end
+    state.filtered = entries
+    state.matches = {}
+    for i, entry in ipairs(entries) do
+      state.matches[i] = entry.text
+    end
+    state.positions = positions
+    state.total_matches = #entries
+    return
+  end
+
   if query == "" then
     state.match_pool = nil
     state.pool_query = nil
@@ -237,7 +257,9 @@ local function paint(state)
 
   for i, pos_list in ipairs(state.positions or {}) do
     for _, pos in ipairs(pos_list or {}) do
-      set_range_highlight(state.result_buf, match_ns, "Search", i - 1, pos, pos + 1)
+      local start = vim.fn.byteidxcomp(matches[i], pos)
+      local finish = vim.fn.byteidxcomp(matches[i], pos + 1)
+      set_range_highlight(state.result_buf, match_ns, "Search", i - 1, start, finish)
     end
   end
 
@@ -310,8 +332,11 @@ local function accept(state)
     render(state)
   end
   local choice = state.matches and state.matches[state.index]
+  if state.filtered then
+    choice = state.filtered[state.index]
+  end
   stopinsert()
-  close_window(state)
+  close_window(state, choice)
 
   if choice and choice ~= "" and state.on_choice then
     vim.schedule(function()
@@ -348,10 +373,12 @@ local function run_lines(lines, opts)
   stopinsert()
 
   local title = opts.title or "Select"
-  local win_opts = select_opts(title)
+  local win_opts = select_opts(title, opts.size)
 
   local state = {
     items = lines,
+    entries = opts.entries,
+    on_cancel = opts.on_cancel,
     matches = {},
     query = opts.query or "",
     index = 1,

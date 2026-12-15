@@ -125,5 +125,6 @@ require("lazy").setup({
 
 vim.o.background = "dark"
 vim.cmd.colorscheme("gruvboxl")
+require("kide.ui").setup()
 require("mappings")
 require("autocmds")
