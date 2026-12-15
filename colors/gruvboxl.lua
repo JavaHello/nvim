@@ -214,10 +214,6 @@ hl({
   BlinkCmpMenuBorder = { link = "FloatBorder" },
   BlinkCmpDocBorder = { link = "FloatBorder" },
 
-  SnacksPickerBorder = { fg = gray_245 },
-  SnacksDiffContext = { fg = nil, bg = dark_ext1 },
-  SnacksDiffContextLineNr = { fg = nil, bg = dark_ext1 },
-
   MarkviewCode = { bg = dark_ext1 },
   MarkviewInlineCode = { bg = dark_ext1 },
 })

@@ -3,7 +3,6 @@ local keymap = vim.keymap
 local vfn = vim.fn
 local M = {}
 local kide = require("kide")
-local Snacks = require("snacks")
 
 local function notify_progress()
   vim.api.nvim_create_autocmd("LspProgress", {
@@ -36,12 +35,6 @@ M.on_attach = function(client, bufnr)
   keymap.set("n", "gr", lsp.buf.references, kopts)
   keymap.set("n", "gi", lsp.buf.implementation, kopts)
   keymap.set("n", "<leader>rn", lsp.buf.rename, kopts)
-  vim.keymap.set("n", "]r", function()
-    Snacks.words.jump(1)
-  end, kopts)
-  vim.keymap.set("n", "[r", function()
-    Snacks.words.jump(-1)
-  end, kopts)
   if client:supports_method("textDocument/completion") then
     -- vim.keymap.set("i", "<C-Space>", function()
     --   vim.lsp.completion.get()

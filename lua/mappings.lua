@@ -2,7 +2,6 @@
 
 local map = vim.keymap.set
 local command = vim.api.nvim_create_user_command
-local Snacks = require("snacks")
 local tools = require("kide.tools")
 
 --- 退出可视模式, 让后续能安全操作 buffer
@@ -183,10 +182,7 @@ end, {
   desc = "Dap centered_float scopes",
 })
 
-map("n", "<leader>e", function()
-  Snacks.explorer.open({})
-  -- require('oil').open_float()
-end, { desc = "files", silent = true, noremap = true })
+map("n", "<leader>e", require("kide.dir").toggle, { desc = "Toggle file manager", silent = true })
 
 -- outline
 map("n", "<leader>o", "<CMD>Outline<CR>", { desc = "Symbols Outline" })
@@ -383,7 +379,7 @@ map("n", "<leader>fo", function()
 end, { desc = "Find oldfiles" })
 
 map("n", "<leader>fd", function()
-  Snacks.picker.diagnostics()
+  vim.diagnostic.setqflist()
 end, { desc = "Find diagnostics" })
 
 map("v", "<leader>ff", function()
@@ -586,7 +582,7 @@ end, {
 })
 
 command("NotificationHistory", function(_)
-  Snacks.notifier.show_history()
+  vim.cmd.messages()
 end, {
   desc = "Notification History",
   nargs = 0,
@@ -614,14 +610,6 @@ end, {
   range = false,
   complete = "file",
 })
-command("ImageHover", function()
-  Snacks.image.hover()
-end, {
-  desc = "Image Hover",
-  nargs = 0,
-  range = false,
-})
-
 if vim.fn.executable("cargo-owlsp") == 1 then
   map("n", "<A-o>", require("kide.lsp.rustowl").rustowl_cursor, { noremap = true, silent = true })
 end
