@@ -132,7 +132,9 @@ local function setup_view(ev)
     return
   end
   vim.bo[buf].buflisted = false
-  local title = vim.fn.fnamemodify(api.nvim_buf_get_name(buf), ":~")
+  local path, cwd = api.nvim_buf_get_name(buf), vim.fn.getcwd()
+  local title = cwd ~= "/" and vim.fs.relpath(cwd, path) and vim.fs.relpath(vim.fs.dirname(cwd), path)
+    or vim.fn.fnamemodify(path, ":~")
   api.nvim_win_set_config(float, { title = " " .. title .. " " })
   local opts = vim.wo[float][0] -- :setlocal for this directory buffer only
   opts.number, opts.relativenumber, opts.signcolumn = false, false, "yes"
@@ -183,13 +185,19 @@ function M.toggle()
   end
   origin = api.nvim_get_current_win()
   local cwd = vim.fn.getcwd()
+  local path = api.nvim_buf_get_name(0)
+  if vim.bo.buftype == "" and path ~= "" then
+    local dir = vim.fs.dirname(path)
+    if dir and vim.fn.isdirectory(dir) == 1 then
+      cwd = dir
+    end
+  end
   local width, height = math.floor(vim.o.columns * 0.8), math.floor(vim.o.lines * 0.75)
   float = api.nvim_open_win(api.nvim_create_buf(false, true), true, {
     relative = "editor", border = "rounded", style = "minimal",
     width = width, height = height,
     row = math.floor((vim.o.lines - height) / 2) - 1,
     col = math.floor((vim.o.columns - width) / 2) - 1,
-    footer = " o/<CR> Open  - Up  a New  r Rename  d Delete  R Refresh  q Close ",
   })
   vim.bo.bufhidden = "wipe"
   api.nvim_cmd({ cmd = "edit", args = { cwd }, magic = { file = false, bar = false } }, {})

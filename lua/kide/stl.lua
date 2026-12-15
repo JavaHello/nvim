@@ -210,7 +210,10 @@ end
 
 function M.file()
   local buf = vim.api.nvim_get_current_buf()
-  local filename = vim.uri_from_bufnr(buf)
+  local filename = vim.uri.from_buf(buf);
+  if vim.bo[buf].filetype == "directory" then
+    return { " %#Directory#", require("kide.icons").Folder, " %#StatusLine#", M.format_uri(filename) }
+  end
   local devicons = require("nvim-web-devicons")
   local icon, name = devicons.get_icon_by_filetype(vim.bo[buf].filetype, { default = true })
   if name then
@@ -224,7 +227,7 @@ function M.format_uri(uri)
     local jar, pkg, class = uri:match("^jdt://contents/([^/]+)/([^/]+)/(.+)?")
     return string.format("%s::%s (%s)", pkg, class, jar)
   else
-    local fname = vim.fn.fnamemodify(vim.uri_to_fname(uri), ":.")
+    local fname = vim.fn.fnamemodify(vim.uri.to_fname(uri), ":.")
     fname = fname:gsub("src/main/java/", "s/m/j/")
     fname = fname:gsub("src/test/java/", "s/t/j/")
     return fname
